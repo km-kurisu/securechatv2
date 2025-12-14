@@ -47,7 +47,13 @@ export const MessageList = ({ chatId, messages }: Props) => {
             return [message.id, parsed] as const;
           } catch (error) {
             console.warn("Unable to decrypt message", error);
-            return [message.id, { fallback: "Unable to decrypt" } satisfies Decrypted] as const;
+            return [
+              message.id,
+              {
+                version: MESSAGE_PAYLOAD_VERSION,
+                fallback: "Unable to decrypt",
+              } satisfies Decrypted,
+            ] as const;
           }
         })
       );
