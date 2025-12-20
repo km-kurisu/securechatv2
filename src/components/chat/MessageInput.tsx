@@ -5,6 +5,8 @@ import { useAuth } from "@/context/AuthContext";
 import { useEncryption } from "@/context/EncryptionContext";
 import { encryptFile, encryptText } from "@/lib/encryption";
 import { MESSAGE_PAYLOAD_VERSION } from "@/types/chat";
+import { Button, Textarea, Badge, Chip } from "@heroui/react";
+import { Paperclip, Send, X, Lock } from "lucide-react";
 
 type Props = {
   chatId: string | null;
@@ -21,7 +23,11 @@ export const MessageInput = ({ chatId, onMessageSent }: Props) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   if (!chatId) {
-    return <div className="text-sm text-slate-500">Select a chat to send messages.</div>;
+    return (
+      <div className="border-t border-gray-200 dark:border-gray-800 p-4 text-center">
+        <p className="text-sm text-gray-500 dark:text-gray-400">Select a chat to send messages.</p>
+      </div>
+    );
   }
 
   const submit = async (event: FormEvent) => {
@@ -130,55 +136,81 @@ export const MessageInput = ({ chatId, onMessageSent }: Props) => {
   };
 
   return (
-    <form onSubmit={submit} className="space-y-3">
+    <form onSubmit={submit} className="border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/50 p-4">
       {!hasKey(chatId) && (
-        <p className="text-xs text-amber-300">
-          You must import or generate the chat key before sending encrypted content.
-        </p>
+        <div className="mb-3 rounded-lg bg-warning/10 border border-warning/20 px-3 py-2">
+          <p className="text-xs text-warning flex items-center gap-2">
+            <Lock className="h-3 w-3" />
+            You must import or generate the chat key before sending encrypted content.
+          </p>
+        </div>
       )}
-      {error && <p className="text-xs text-rose-400">{error}</p>}
-      <textarea
-        className="w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
-        placeholder="Write an encrypted message"
-        value={message}
-        rows={3}
-        onChange={(event) => setMessage(event.target.value)}
-      />
-      <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
-        <label className="cursor-pointer rounded-full border border-white/10 px-4 py-2 hover:border-sky-400">
-          Attach file
-          <input
-            type="file"
-            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-            ref={fileInputRef}
-            className="hidden"
+      {error && (
+        <div className="mb-3 rounded-lg bg-error/10 border border-error/20 px-3 py-2">
+          <p className="text-xs text-error">{error}</p>
+        </div>
+      )}
+      <div className="flex items-end gap-2">
+        <input
+          type="file"
+          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+          ref={fileInputRef}
+          className="hidden"
+        />
+        <Button
+          type="button"
+          isIconOnly
+          variant="flat"
+          size="lg"
+          onClick={() => fileInputRef.current?.click()}
+          aria-label="Attach file"
+        >
+          <Paperclip className="h-5 w-5" />
+        </Button>
+        
+        <div className="flex-1">
+          <Textarea
+            placeholder="Type an encrypted message..."
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            minRows={1}
+            maxRows={4}
+            variant="bordered"
+            size="lg"
           />
-        </label>
-        {file && (
-          <span className="rounded-full bg-white/10 px-3 py-1">
-            {file.name} ({Math.round(file.size / 1024)} KB)
-          </span>
-        )}
-        {file && (
-          <button
-            type="button"
-            onClick={() => {
-              setFile(null);
-              if (fileInputRef.current) fileInputRef.current.value = "";
-            }}
-            className="text-rose-300 hover:text-rose-200"
+          {file && (
+            <Chip
+              className="mt-2"
+              onClose={() => {
+                setFile(null);
+                if (fileInputRef.current) fileInputRef.current.value = "";
+              }}
+              endContent={<X className="h-3 w-3" />}
+            >
+              {file.name} ({Math.round(file.size / 1024)} KB)
+            </Chip>
+          )}
+        </div>
+
+        <Badge
+          content={<Lock className="h-2 w-2" />}
+          color="success"
+          size="sm"
+          placement="top-left"
+          isInvisible={!hasKey(chatId)}
+        >
+          <Button
+            type="submit"
+            disabled={busy || !hasKey(chatId)}
+            color="primary"
+            isIconOnly
+            size="lg"
+            aria-label="Send message"
           >
-            Clear
-          </button>
-        )}
+            <Send className="h-5 w-5" />
+          </Button>
+        </Badge>
       </div>
-      <button
-        type="submit"
-        disabled={busy || !hasKey(chatId)}
-        className="w-full rounded-2xl bg-sky-500 py-3 text-sm font-semibold text-white hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-40"
-      >
-        {busy ? "Encrypting..." : "Send securely"}
-      </button>
     </form>
   );
 };

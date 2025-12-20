@@ -2,9 +2,8 @@
 
 import { FormEvent, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
-
-const inputClass =
-  "w-full rounded-md border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-slate-400 focus:border-sky-400 focus:outline-none";
+import { Button, Input, Card, CardBody } from "@heroui/react";
+import { Lock, Mail } from "lucide-react";
 
 export const AuthScreen = () => {
   const { signInWithGoogle, signInWithEmail, registerWithEmail } = useAuth();
@@ -46,73 +45,93 @@ export const AuthScreen = () => {
   };
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center px-6 py-24">
-      <div className="glass-panel w-full max-w-lg rounded-3xl border border-white/10 p-10">
-        <div className="mb-8 text-center">
-          <p className="text-xs uppercase tracking-[0.4em] text-sky-400">CryptChat</p>
-          <h1 className="mt-2 text-3xl font-semibold">Zero-knowledge messaging</h1>
-          <p className="mt-2 text-sm text-slate-400">
-            Sign in with Google or email to start exchanging E2EE messages.
-          </p>
-        </div>
+    <div className="flex min-h-screen w-full items-center justify-center px-6 py-24 bg-linear-to-br from-primary-500/10 via-background to-background">
+      <Card className="w-full max-w-md glass-panel border border-gray-200 dark:border-gray-800">
+        <CardBody className="p-10">
+          <div className="mb-8 text-center">
+            <div className="mb-4 flex justify-center">
+              <div className="rounded-full bg-primary-500/10 p-4">
+                <Lock className="h-8 w-8 text-primary-500 animate-pulse" />
+              </div>
+            </div>
+            <h1 className="text-3xl font-bold bg-linear-to-r from-primary-500 to-cyan-400 bg-clip-text text-transparent">
+              SecureChat
+            </h1>
+            <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+              End-to-End Encrypted Messaging
+            </p>
+          </div>
 
-        <button
-          onClick={handleGoogle}
-          className="mb-6 flex w-full items-center justify-center gap-3 rounded-xl bg-white/90 px-4 py-3 text-sm font-medium text-slate-900 transition hover:bg-white"
-        >
-          <span className="text-base font-semibold">G</span>
-          Continue with Google
-        </button>
-
-        <div className="mb-6 text-center text-xs uppercase tracking-[0.3em] text-slate-500">
-          or use email
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {mode === "register" && (
-            <input
-              className={inputClass}
-              placeholder="Display name"
-              value={displayName}
-              onChange={(event) => setDisplayName(event.target.value)}
-              required
-            />
-          )}
-          <input
-            className={inputClass}
-            placeholder="email@domain.com"
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-          />
-          <input
-            className={inputClass}
-            placeholder="Password"
-            type="password"
-            value={password}
-            minLength={6}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-          />
-          {error && <p className="text-xs text-rose-400">{error}</p>}
-          <button
-            type="submit"
-            disabled={busy}
-            className="w-full rounded-xl bg-sky-500 py-3 text-sm font-semibold text-white transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
+          <Button
+            onClick={handleGoogle}
+            variant="flat"
+            className="mb-6 w-full bg-white dark:bg-gray-800 text-gray-900 dark:text-white font-medium"
+            size="lg"
           >
-            {busy ? "Please wait..." : mode === "login" ? "Sign in" : "Create account"}
-          </button>
-        </form>
+            <span className="text-xl font-bold">G</span>
+            Continue with Google
+          </Button>
 
-        <button
-          type="button"
-          onClick={toggleMode}
-          className="mt-6 w-full text-center text-xs font-semibold text-slate-400 hover:text-slate-200"
-        >
-          {mode === "login" ? "Need an account? Register" : "Have an account? Sign in"}
-        </button>
-      </div>
+          <div className="mb-6 flex items-center gap-4">
+            <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
+            <span className="text-xs uppercase tracking-wider text-gray-500">or use email</span>
+            <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {mode === "register" && (
+              <Input
+                placeholder="Display name"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                required
+                variant="bordered"
+                size="lg"
+              />
+            )}
+            <Input
+              placeholder="email@domain.com"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              variant="bordered"
+              size="lg"
+              startContent={<Mail className="h-4 w-4 text-gray-400" />}
+            />
+            <Input
+              placeholder="Password"
+              type="password"
+              value={password}
+              minLength={6}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              variant="bordered"
+              size="lg"
+              startContent={<Lock className="h-4 w-4 text-gray-400" />}
+            />
+            {error && <p className="text-xs text-error">{error}</p>}
+            <Button
+              type="submit"
+              disabled={busy}
+              color="primary"
+              className="w-full font-semibold"
+              size="lg"
+            >
+              {busy ? "Please wait..." : mode === "login" ? "Sign in" : "Create account"}
+            </Button>
+          </form>
+
+          <Button
+            type="button"
+            onClick={toggleMode}
+            variant="light"
+            className="mt-6 w-full text-sm"
+          >
+            {mode === "login" ? "Need an account? Register" : "Have an account? Sign in"}
+          </Button>
+        </CardBody>
+      </Card>
     </div>
   );
 };

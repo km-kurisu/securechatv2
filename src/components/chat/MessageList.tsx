@@ -6,13 +6,8 @@ import { useEncryption } from "@/context/EncryptionContext";
 import { decryptFile, decryptText } from "@/lib/encryption";
 import { MESSAGE_PAYLOAD_VERSION } from "@/types/chat";
 import type { ClearMessagePayload, MessageRecord } from "@/types/chat";
-
-const bubbleClass = (isMine: boolean) =>
-  `max-w-xl rounded-3xl px-4 py-3 text-sm ${
-    isMine
-      ? "bg-gradient-to-l from-sky-500 to-cyan-400 text-black ml-auto"
-      : "bg-white/5 text-white"
-  }`;
+import { Avatar, Button, Chip } from "@heroui/react";
+import { Download, Lock } from "lucide-react";
 
 type Props = {
   chatId: string | null;
@@ -75,16 +70,26 @@ export const MessageList = ({ chatId, messages }: Props) => {
 
   if (!chatId) {
     return (
-      <div className="flex flex-1 items-center justify-center text-sm text-slate-500">
-        Select a chat to start messaging.
+      <div className="flex flex-1 items-center justify-center">
+        <div className="text-center">
+          <Lock className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Select a chat to start messaging
+          </p>
+        </div>
       </div>
     );
   }
 
   if (!hasKey(chatId)) {
     return (
-      <div className="flex flex-1 items-center justify-center text-center text-sm text-slate-400">
-        Generate or import the AES key for this chat to decrypt its history.
+      <div className="flex flex-1 items-center justify-center">
+        <div className="text-center max-w-md p-6">
+          <Lock className="mx-auto h-12 w-12 text-warning mb-4" />
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            Generate or import the AES key for this chat to decrypt its history.
+          </p>
+        </div>
       </div>
     );
   }
@@ -108,37 +113,69 @@ export const MessageList = ({ chatId, messages }: Props) => {
   };
 
   return (
-    <div ref={scrollRef} className="message-scroll flex-1 space-y-4 overflow-y-auto px-4 py-6">
+    <div ref={scrollRef} className="message-scroll flex-1 space-y-4 overflow-y-auto px-6 py-6">
       {messages.map((message) => {
         const isMine = message.sender_uid === user?.uid;
         const payload = decryptedPayloads[message.id];
         return (
-          <div key={message.id} className={`flex ${isMine ? "justify-end" : "justify-start"}`}>
-            <div className={bubbleClass(isMine)}>
-              <div className="text-[11px] uppercase tracking-[0.3em] text-white/70">
-                {isMine ? "You" : message.sender_uid.slice(0, 8)}
+          <div key={message.id} className={`flex items-start gap-2 ${isMine ? "justify-end" : "justify-start"}`}>
+            {!isMine && (
+              <Avatar
+                size="sm"
+                name={message.sender_uid.slice(0, 2).toUpperCase()}
+                className="bg-linear-to-br from-primary-400 to-primary-600 text-white"
+              />
+            )}
+            <div className={`flex flex-col max-w-[70%] ${isMine ? "items-end" : "items-start"}`}>
+              <div
+                className={`rounded-2xl px-4 py-3 ${
+                  isMine
+                    ? "bg-linear-to-r from-primary-500 to-cyan-400 text-white rounded-tr-sm"
+                    : "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-tl-sm"
+                }`}
+              >
+                {!isMine && (
+                  <p className="text-xs font-medium mb-1 opacity-70">
+                    {message.sender_uid.slice(0, 8)}
+                  </p>
+                )}
+                <p className="text-sm whitespace-pre-wrap wrap-break-word">
+                  {payload?.text ?? payload?.fallback ?? "Decrypting..."}
+                </p>
+                {message.file_url && (
+                  <Button
+                    size="sm"
+                    variant="flat"
+                    className="mt-2 w-full"
+                    onClick={() => downloadFile(message).catch((error) => console.error(error))}
+                    startContent={<Download className="h-3 w-3" />}
+                  >
+                    {payload?.fileName || "Download file"}
+                  </Button>
+                )}
               </div>
-              <p className="mt-1 whitespace-pre-wrap">
-                {payload?.text ?? payload?.fallback ?? "Decrypting..."}
-              </p>
-              {message.file_url && (
-                <button
-                  onClick={() => downloadFile(message).catch((error) => console.error(error))}
-                  className="mt-3 w-full rounded-xl border border-white/20 px-3 py-2 text-xs font-semibold text-white hover:border-sky-300 hover:text-sky-100"
-                >
-                  Download encrypted file {payload?.fileName ? `(${payload.fileName})` : ""}
-                </button>
-              )}
-              <p className="mt-2 text-right text-[10px] uppercase tracking-[0.3em] text-white/70">
-                {new Date(message.sent_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-              </p>
+              <div className="mt-1 flex items-center gap-2">
+                <span className="text-xs text-gray-500 dark:text-gray-400">
+                  {new Date(message.sent_at).toLocaleTimeString([], { 
+                    hour: "2-digit", 
+                    minute: "2-digit" 
+                  })}
+                </span>
+                {isMine && (
+                  <Chip size="sm" variant="flat" className="h-4 px-1 text-[10px]">
+                    ✓✓
+                  </Chip>
+                )}
+              </div>
             </div>
           </div>
         );
       })}
       {!messages.length && (
-        <div className="text-center text-xs text-slate-500">
-          No messages yet. Start the conversation below.
+        <div className="flex h-full items-center justify-center">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            No messages yet. Start the conversation below.
+          </p>
         </div>
       )}
     </div>

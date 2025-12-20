@@ -6,6 +6,7 @@ import { EncryptionProvider } from "@/context/EncryptionContext";
 import { AuthScreen } from "@/components/auth/AuthScreen";
 import { ChatSidebar } from "@/components/chat/ChatSidebar";
 import { ChatWindow } from "@/components/chat/ChatWindow";
+import { Spinner } from "@heroui/react";
 
 const ChatExperience = () => {
   const { user, loading } = useAuth();
@@ -14,8 +15,13 @@ const ChatExperience = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-slate-400">
-        Initializing secure context…
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="text-center">
+          <Spinner size="lg" color="primary" />
+          <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
+            Initializing secure context…
+          </p>
+        </div>
       </div>
     );
   }
@@ -25,7 +31,7 @@ const ChatExperience = () => {
   }
 
   return (
-    <div className="flex min-h-screen flex-col gap-6 px-4 py-10 lg:flex-row lg:px-10">
+    <div className="flex h-screen overflow-hidden">
       <ChatSidebar
         activeChatId={activeChatId}
         onSelectChat={(chatId, chatName) => {

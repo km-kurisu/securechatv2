@@ -4,6 +4,8 @@ import { MessageInput } from "@/components/chat/MessageInput";
 import { MessageList } from "@/components/chat/MessageList";
 import { KeyManager } from "@/components/chat/KeyManager";
 import { useMessages } from "@/hooks/useMessages";
+import { Button, Spinner } from "@heroui/react";
+import { Settings, MoreVertical } from "lucide-react";
 
 export const ChatWindow = ({
   chatId,
@@ -15,28 +17,40 @@ export const ChatWindow = ({
   const { messages, isLoading, mutate } = useMessages(chatId ?? undefined);
 
   return (
-    <section className="glass-panel flex flex-1 flex-col rounded-3xl p-6">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 pb-4">
-        <div>
-          <p className="text-xs uppercase tracking-[0.3em] text-slate-500">Active chat</p>
-          <h2 className="text-2xl font-semibold">{chatName ?? "Select a chat"}</h2>
+    <section className="flex flex-1 flex-col bg-white dark:bg-gray-950">
+      {/* Header */}
+      <header className="flex items-center justify-between border-b border-gray-200 dark:border-gray-800 px-6 py-4 bg-gray-50 dark:bg-gray-900/50">
+        <div className="flex-1">
+          <h2 className="text-lg font-semibold">{chatName ?? "Select a chat"}</h2>
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            {chatId ? "End-to-end encrypted" : "No active chat"}
+          </p>
         </div>
-        {isLoading && <span className="text-xs text-slate-500">Refreshing…</span>}
+        <div className="flex items-center gap-2">
+          {isLoading && <Spinner size="sm" />}
+          <Button isIconOnly variant="light" size="sm" aria-label="Settings">
+            <Settings className="h-5 w-5" />
+          </Button>
+          <Button isIconOnly variant="light" size="sm" aria-label="More options">
+            <MoreVertical className="h-5 w-5" />
+          </Button>
+        </div>
       </header>
 
+      {/* Key Manager */}
       {chatId && (
-        <div className="mt-4">
+        <div className="border-b border-gray-200 dark:border-gray-800 p-4 bg-gray-50 dark:bg-gray-900/30">
           <KeyManager chatId={chatId} />
         </div>
       )}
 
-      <div className="mt-4 flex flex-1 flex-col">
+      {/* Messages */}
+      <div className="flex flex-1 flex-col overflow-hidden">
         <MessageList chatId={chatId} messages={messages} />
       </div>
 
-      <div className="mt-6 border-t border-white/5 pt-4">
-        <MessageInput chatId={chatId} onMessageSent={() => mutate()} />
-      </div>
+      {/* Message Input */}
+      <MessageInput chatId={chatId} onMessageSent={() => mutate()} />
     </section>
   );
 };
